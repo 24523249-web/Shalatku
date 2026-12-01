@@ -28,6 +28,7 @@ fun TrackerScreen(
     onToggle: (String) -> Unit,
     onClear: () -> Unit = {},
     onMarkAll: () -> Unit = {},
+    onPrayerClick: (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier.fillMaxSize().padding(16.dp)) {
@@ -54,7 +55,7 @@ fun TrackerScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { onToggle(prayer.name) }
+                        .clickable { onPrayerClick(prayer.name) }
                         .padding(vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -62,7 +63,11 @@ fun TrackerScreen(
                         checked = isChecked,
                         onCheckedChange = { onToggle(prayer.name) }
                     )
-                    Text(text = prayer.name, style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        text = prayer.name,
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.weight(1f)
+                    )
                 }
             }
         }
