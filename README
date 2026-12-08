@@ -1,0 +1,21 @@
+# SalatKu - Coroutines & Async Loading
+
+## Test Observations
+
+| # | Action | Actual Observation |
+| :--- | :--- | :--- |
+| 1 | Tap Load | Indikator loading muncul selama sekitar 2 detik. Setelah selesai, daftar jadwal sholat diperbarui, lalu teks pengingat (reminder) dan arah kiblat (295.15°) muncul di bawah tombol. |
+| 2 | Tap Load, lalu langsung tap Cancel | Indikator loading langsung hilang begitu tombol Cancel ditekan. Daftar sholat, teks pengingat, dan arah kiblat tetap sama seperti kondisi sebelumnya. |
+| 3 | Tap Load (fail) | Indikator loading berjalan selama sekitar 1 detik, kemudian muncul pesan kesalahan berwarna merah "Error: No connection". Daftar jadwal sholat yang lama tetap ditampilkan dan tidak terhapus. |
+| 4 | Tap Load 2x dengan cepat | Pemanggilan pertama otomatis dibatalkan oleh `loadJob?.cancel()`. Indikator loading tetap berputar normal dan hasil yang muncul hanya berasal dari pemanggilan kedua setelah ~2 detik. |
+| 5 | Rotate layar saat sedang loading | Proses loading tetap berlanjut meskipun orientasi layar diputar ke mode landscape (tidak mengulang dari awal karena masih menggunakan instance ViewModel yang sama), dan data hasil pemuatan tetap muncul setelah selesai. |
+
+## Independent Practice
+
+**Does the total loading time change, or does it stay about the same as loading two things? Explain why, using the structured-concurrency concept from this week's lecture (slide 17's sequential-vs-concurrent timeline).**
+
+Total waktu pemuatan **tetap sama, yaitu sekitar 2 detik** (tidak bertambah menjadi 4,5 detik).
+
+Hal ini terjadi karena ketiga fungsi (`getPrayers()`, `getReminder()`, dan `getQiblaDirection()`) dijalankan menggunakan `async` di dalam satu blok `coroutineScope`. Sesuai konsep *structured concurrency* pada materi minggu ini, ketiganya dieksekusi secara bersamaan (konkuren) pada `Dispatchers.IO` dari titik waktu mulai yang sama, bukan mengantre satu per satu (sekuensial).
+
+Karena berjalan secara paralel, `coroutineScope` hanya perlu menunggu hingga tugas dengan durasi paling lama selesai. Pada kasus ini, `getPrayers()` membutuhkan waktu paling lama yaitu 2 detik, sementara `getReminder()` (1 detik) dan `getQiblaDirection()` (1,5 detik) sudah selesai lebih awal di dalam rentang waktu 2 detik tersebut. Dengan demikian, total waktu tunggu keseluruhannya tetap mengikuti proses yang paling lama, yakni sekitar 2 detik.
